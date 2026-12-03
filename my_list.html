@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Мой список — AniWave{% endblock %}
+{% block content %}
+<section class="page-heading"><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><h1>Мой список</h1><p>Управляй аниме, которые смотришь или планируешь посмотреть.</p></section>
+<div class="status-tabs"><a href="{% url 'my_list' %}" class="{% if not selected_status %}active{% endif %}">Все</a>{% for value,label in statuses %}<a href="?status={{ value }}" class="{% if selected_status == value %}active{% endif %}">{{ label }}</a>{% endfor %}</div>
+<div class="anime-grid">{% for entry in entries %}{% include 'catalog/card.html' with anime=entry.anime %}{% empty %}<p class="empty-text">В этом разделе пока пусто. Открой страницу аниме и добавь его в свой список.</p>{% endfor %}</div>
+{% endblock %}

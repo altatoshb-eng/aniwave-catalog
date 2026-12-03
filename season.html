@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ season }} — AniWave{% endblock %}
+{% block content %}
+<section class="page-heading"><span class="eyebrow">СЕЗОННЫЙ КАТАЛОГ</span><h1>{{ season.name }} {{ season.year }}</h1><p>Аниме, вышедшие в выбранный сезон.</p></section>
+<form class="filter-panel compact-filter" method="get"><label>Фильтр по жанру<select name="genre"><option value="">Все жанры</option>{% for genre in genres %}<option value="{{ genre.slug }}" {% if selected_genre == genre.slug %}selected{% endif %}>{{ genre.name }}</option>{% endfor %}</select></label><div class="filter-actions"><button class="button" type="submit">Показать</button><a class="button button-ghost" href="{% url 'season_page' season.year season.url_slug %}">Сбросить</a></div></form>
+<div class="anime-grid">{% for anime in anime_list %}{% include 'catalog/card.html' with anime=anime %}{% empty %}<p class="empty-text">В этом сезоне пока нет аниме с выбранным жанром.</p>{% endfor %}</div>
+{% endblock %}

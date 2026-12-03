@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Каталог аниме — AniWave{% endblock %}
+{% block content %}
+<section class="page-heading"><span class="eyebrow">ВСЕ ТАЙТЛЫ В ОДНОМ МЕСТЕ</span><h1>Каталог аниме</h1><p>Найди аниме по названию, сезону, году или жанру.</p></section>
+<form class="filter-panel" method="get">
+  <label>Поиск<input type="search" name="q" value="{{ q }}" placeholder="Название или студия"></label>
+  <label>Жанр<select name="genre"><option value="">Все жанры</option>{% for genre in genres %}<option value="{{ genre.slug }}" {% if selected_genre == genre.slug %}selected{% endif %}>{{ genre.name }}</option>{% endfor %}</select></label>
+  <label>Сезон<select name="season"><option value="">Любой</option><option {% if selected_season == 'Зима' %}selected{% endif %}>Зима</option><option {% if selected_season == 'Весна' %}selected{% endif %}>Весна</option><option {% if selected_season == 'Лето' %}selected{% endif %}>Лето</option><option {% if selected_season == 'Осень' %}selected{% endif %}>Осень</option></select></label>
+  <label>Год<input type="number" name="year" min="1960" max="2100" value="{{ selected_year }}" placeholder="2025"></label>
+  <label>Тип<select name="type"><option value="">Все типы</option><option value="TV" {% if selected_type == 'TV' %}selected{% endif %}>ТВ</option><option value="Фильм" {% if selected_type == 'Фильм' %}selected{% endif %}>Фильм</option><option value="OVA" {% if selected_type == 'OVA' %}selected{% endif %}>OVA</option><option value="ONA" {% if selected_type == 'ONA' %}selected{% endif %}>ONA</option></select></label>
+  <div class="filter-actions"><button class="button" type="submit">Применить</button><a class="button button-ghost" href="{% url 'anime_list' %}">Сбросить</a></div>
+</form>
+<div class="results-row"><strong>Найдено: {{ anime_list|length }}</strong></div>
+<div class="anime-grid">{% for anime in anime_list %}{% include 'catalog/card.html' with anime=anime %}{% empty %}<p class="empty-text">По заданным параметрам ничего не найдено.</p>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Каталог аниме по сезонам выхода: поиск, жанры, оценки и личные списки.">
+  <title>{% block title %}AniWave — каталог аниме{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav-wrap">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">A</span><span>ANI<span class="brand-accent">WAVE</span></span></a>
+    <nav class="main-nav">
+      <a href="{% url 'home' %}">Главная</a>
+      <a href="{% url 'anime_list' %}">Каталог</a>
+      {% if user.is_authenticated %}<a href="{% url 'my_list' %}">Мой список</a>{% endif %}
+    </nav>
+    <form class="nav-search" action="{% url 'anime_list' %}" method="get">
+      <input type="search" name="q" placeholder="Найти аниме..." value="{{ request.GET.q|default:'' }}" aria-label="Поиск аниме">
+      <button type="submit" aria-label="Искать">⌕</button>
+    </form>
+    <div class="account-nav">
+      {% if user.is_authenticated %}
+        <span class="user-label">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Выйти</button></form>
+      {% else %}
+        <a href="{% url 'login' %}" class="login-link">Войти</a>
+        <a href="{% url 'register' %}" class="button button-small">Регистрация</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main class="container page-main">
+  {% if messages %}
+    <div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <a class="brand footer-brand" href="{% url 'home' %}"><span class="brand-mark">A</span><span>ANI<span class="brand-accent">WAVE</span></span></a>
+    <p>Учебный проект — каталог аниме по сезонам выхода.</p>
+    <a href="{% url 'anime_list' %}">Открыть каталог</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+databases:
+  - name: aniwave-db
+    plan: free
+    databaseName: aniwave
+    user: aniwave
+    region: frankfurt
+
+services:
+  - type: web
+    name: aniwave-catalog
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aniwave-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: WEB_ADMIN_USERNAME
+        sync: false
+      - key: WEB_ADMIN_EMAIL
+        sync: false
+      - key: WEB_ADMIN_PASSWORD
+        sync: false

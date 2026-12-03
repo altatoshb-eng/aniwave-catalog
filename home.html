@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}AniWave — каталог аниме{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">ТВОЙ АНИМЕ-КАТАЛОГ</span>
+    <h1>Найди историю,<br><span>которая останется с тобой.</span></h1>
+    <p>Каталог аниме по сезонам, жанрам и студиям. Сохраняй свой список и продолжай просмотр с нужного момента.</p>
+    <div class="hero-actions"><a class="button" href="{% url 'anime_list' %}">Открыть каталог <span>→</span></a><a class="button button-ghost" href="#seasons">Смотреть сезоны</a></div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-symbol">A</div><div class="hero-spark spark-one">✦</div><div class="hero-spark spark-two">✧</div></div>
+</section>
+{% if continue_item %}
+<section class="continue-panel">
+  <div><span class="eyebrow">ТВОЙ ПРОГРЕСС</span><h2>Продолжить просмотр</h2><p>{{ continue_item.episode.anime.title }} · серия {{ continue_item.episode.number }}</p></div>
+  <a class="button" href="{% url 'watch_episode' continue_item.episode.pk %}">Продолжить →</a>
+</section>
+{% endif %}
+<section class="section-block" id="seasons">
+  <div class="section-heading"><div><span class="eyebrow">ВЫБИРАЙ ПО ВРЕМЕНИ ВЫХОДА</span><h2>Сезоны аниме</h2></div><a class="all-link" href="{% url 'anime_list' %}">Весь каталог →</a></div>
+  <div class="season-grid">
+    {% for season in seasons %}<a class="season-tile" href="{% url 'season_page' season.year season.url_slug %}"><span>{{ season.name }}</span><strong>{{ season.year }}</strong><b>→</b></a>{% empty %}<p class="empty-text">Сезоны пока не добавлены. Добавь их через админ-панель.</p>{% endfor %}
+  </div>
+</section>
+<section class="section-block">
+  <div class="section-heading"><div><span class="eyebrow">ВЫБОР ЗРИТЕЛЕЙ</span><h2>Популярное</h2></div><a class="all-link" href="{% url 'anime_list' %}">Весь каталог →</a></div>
+  <div class="anime-grid">{% for anime in featured %}{% include 'catalog/card.html' with anime=anime %}{% empty %}<p class="empty-text">Пока нет аниме. Добавь первые записи через <a href="/admin/">админ-панель</a>.</p>{% endfor %}</div>
+</section>
+<section class="section-block">
+  <div class="section-heading"><div><span class="eyebrow">ТОЛЬКО ДОБАВЛЕНЫ</span><h2>Новинки каталога</h2></div></div>
+  <div class="anime-grid">{% for anime in latest %}{% include 'catalog/card.html' with anime=anime %}{% empty %}<p class="empty-text">Новые тайтлы появятся здесь после добавления.</p>{% endfor %}</div>
+</section>
+<section class="section-block">
+  <div class="section-heading"><div><span class="eyebrow">ИЩИ ПО НАСТРОЕНИЮ</span><h2>Жанры</h2></div></div>
+  <div class="genre-cloud">{% for genre in genres %}<a href="{% url 'genre_page' genre.slug %}">{{ genre.name }} <span>↗</span></a>{% empty %}<p class="empty-text">Жанры пока не добавлены.</p>{% endfor %}</div>
+</section>
+{% endblock %}
