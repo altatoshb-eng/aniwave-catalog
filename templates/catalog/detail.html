@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ anime.title }} — AniWave{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'home' %}">Главная</a><span>/</span><a href="{% url 'anime_list' %}">Каталог</a><span>/</span><span>{{ anime.title }}</span></div>
+<section class="detail-hero">
+  <div class="detail-poster">{% if anime.poster_url %}<img src="{{ anime.poster_url }}" alt="Постер: {{ anime.title }}">{% else %}<div class="poster poster-placeholder detail-placeholder"><span class="poster-kicker">ANIWAVE</span><span class="poster-title">{{ anime.title }}</span><span class="poster-season">{{ anime.season }}</span></div>{% endif %}</div>
+  <div class="detail-main"><span class="eyebrow">{{ anime.season }} · {{ anime.get_anime_type_display }}</span><h1>{{ anime.title }}</h1><div class="detail-rating"><span>★ {% if rating %}{{ rating|floatformat:1 }}{% else %}—{% endif %}</span><span>{{ review_count }} отзывов</span><span class="status-pill">{{ anime.get_status_display }}</span></div>
+    <p class="detail-description">{{ anime.description|default:'Описание пока не добавлено.'|linebreaksbr }}</p>
+    <div class="detail-facts"><div><span>Студия</span><strong>{{ anime.studio|default:'Не указана' }}</strong></div><div><span>Сезон</span><strong>{{ anime.season }}</strong></div><div><span>Тип</span><strong>{{ anime.get_anime_type_display }}</strong></div></div>
+    <div class="detail-genres">{% for genre in anime.genres.all %}<a href="{% url 'genre_page' genre.slug %}">{{ genre.name }}</a>{% empty %}<span>Жанры не указаны</span>{% endfor %}</div>
+    {% if user.is_authenticated %}
+    <form method="post" class="list-form">{% csrf_token %}<input type="hidden" name="action" value="list"><select name="list_status">{% for value,label in list_statuses %}<option value="{{ value }}" {% if user_entry and user_entry.list_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button" type="submit">{% if user_entry %}Обновить список{% else %}Добавить в мой список{% endif %}</button></form>
+    {% else %}<p class="muted-note"><a href="{% url 'login' %}">Войдите</a>, чтобы сохранить аниме в личный список.</p>{% endif %}
+    {% if progress %}<a class="button button-ghost" href="{% url 'watch_episode' progress.episode.pk %}">▶ Продолжить с серии {{ progress.episode.number }}</a>{% endif %}
+  </div>
+</section>
+<section class="section-block detail-section"><div class="section-heading"><div><span class="eyebrow">СПИСОК ЭПИЗОДОВ</span><h2>Серии</h2></div></div>
+  <div class="episode-list">{% for episode in anime.episodes.all %}<div class="episode-row"><div><strong>Серия {{ episode.number }}</strong>{% if episode.title %}<span>{{ episode.title }}</span>{% endif %}</div><a class="button button-small" href="{% url 'watch_episode' episode.pk %}">Смотреть →</a></div>{% empty %}<p class="empty-text">Серии ещё не добавлены.</p>{% endfor %}</div>
+</section>
+<section class="section-block review-layout"><div><span class="eyebrow">МНЕНИЕ ЗРИТЕЛЕЙ</span><h2>Отзывы</h2>
+  {% for review in reviews %}<article class="review-card"><div class="review-top"><strong>{{ review.user.username }}</strong><span class="rating">★ {{ review.score }}/10</span></div><p>{{ review.text|default:'Пользователь оставил оценку без текста.' }}</p><small>{{ review.updated_at|date:'d.m.Y H:i' }}</small></article>{% empty %}<p class="empty-text">Отзывов пока нет. Станьте первым!</p>{% endfor %}
+</div><aside class="review-form-box"><h3>{% if user_review %}Изменить отзыв{% else %}Оставить отзыв{% endif %}</h3>{% if user.is_authenticated %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="review">{{ review_form.as_p }}<button class="button" type="submit">Сохранить отзыв</button></form>{% else %}<p class="muted-note">Чтобы оставить отзыв, <a href="{% url 'login' %}">войдите в аккаунт</a>.</p>{% endif %}</aside></section>
+{% endblock %}

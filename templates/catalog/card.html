@@ -1,0 +1,15 @@
+<article class="anime-card">
+  <a class="poster-link" href="{% url 'anime_detail' anime.slug %}">
+    {% if anime.poster_url %}
+      <img class="poster" src="{{ anime.poster_url }}" alt="Постер: {{ anime.title }}" loading="lazy">
+    {% else %}
+      <div class="poster poster-placeholder"><span class="poster-kicker">ANIWAVE</span><span class="poster-title">{{ anime.title|truncatechars:32 }}</span><span class="poster-season">{{ anime.season }}</span></div>
+    {% endif %}
+    <span class="poster-type">{{ anime.anime_type }}</span>
+  </a>
+  <div class="card-info">
+    <a class="card-title" href="{% url 'anime_detail' anime.slug %}">{{ anime.title }}</a>
+    <div class="card-meta"><span>{{ anime.season }}</span><span class="rating">★ {% if anime.avg_rating %}{{ anime.avg_rating|floatformat:1 }}{% else %}—{% endif %}</span></div>
+    <div class="card-tags">{% for genre in anime.genres.all|slice:":2" %}<a href="{% url 'genre_page' genre.slug %}">{{ genre.name }}</a>{% endfor %}</div>
+  </div>
+</article>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ episode.anime.title }} — серия {{ episode.number }}{% endblock %}
+{% block extra_head %}<script src="{% static 'js/player.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'anime_detail' episode.anime.slug %}">{{ episode.anime.title }}</a><span>/</span><span>Серия {{ episode.number }}</span></div>
+<section class="watch-heading"><div><span class="eyebrow">ПРОСМОТР</span><h1>{{ episode.anime.title }}</h1><p>Серия {{ episode.number }}{% if episode.title %} — {{ episode.title }}{% endif %}</p></div><a class="button button-ghost" href="{% url 'anime_detail' episode.anime.slug %}">← К аниме</a></section>
+<div class="player-shell">
+  {% if episode.video_url %}
+    <form hidden>{% csrf_token %}</form>
+    <video id="anime-player" class="video-player" controls playsinline preload="metadata" data-save-url="{% url 'save_progress' episode.pk %}" data-start-position="{{ progress.position_sec }}" data-csrf="{{ csrf_token }}"><source src="{{ episode.video_url }}">Ваш браузер не поддерживает видео.</video>
+  {% else %}
+    <div class="player-empty"><div class="play-icon">▶</div><h2>Видео пока не добавлено</h2><p>Для этой серии ещё не указана ссылка на видео. Администратор может добавить разрешённый video_url в панели управления.</p></div>
+  {% endif %}
+</div>
+<div class="watch-controls">{% if previous_episode %}<a class="button button-ghost" href="{% url 'watch_episode' previous_episode.pk %}">← Предыдущая серия</a>{% endif %}<span class="muted-note">Прогресс сохраняется автоматически во время просмотра.</span>{% if next_episode %}<a class="button" href="{% url 'watch_episode' next_episode.pk %}">Следующая серия →</a>{% endif %}</div>
+{% endblock %}

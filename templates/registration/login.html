@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Вход — AniWave{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="auth-card"><span class="eyebrow">С РАДОСТЬЮ ВИДЕТЬ СНОВА</span><h1>Войти</h1><form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="button button-full" type="submit">Войти в аккаунт</button></form><p>Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p></div></section>
+{% endblock %}
