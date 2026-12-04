@@ -14,6 +14,11 @@
     {% if progress %}<a class="button button-ghost" href="{% url 'watch_episode' progress.episode.pk %}">▶ Продолжить с серии {{ progress.episode.number }}</a>{% endif %}
   </div>
 </section>
+{% if anime.trailer_embed_url %}
+<section class="section-block detail-section"><div class="section-heading"><div><span class="eyebrow">ВИДЕО</span><h2>Трейлер</h2></div></div>
+  <div class="player-shell"><iframe class="video-player" src="{{ anime.trailer_embed_url }}" title="Трейлер: {{ anime.title }}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="aspect-ratio:16/9;border:0"></iframe></div>
+</section>
+{% endif %}
 <section class="section-block detail-section"><div class="section-heading"><div><span class="eyebrow">СПИСОК ЭПИЗОДОВ</span><h2>Серии</h2></div></div>
   <div class="episode-list">{% for episode in anime.episodes.all %}<div class="episode-row"><div><strong>Серия {{ episode.number }}</strong>{% if episode.title %}<span>{{ episode.title }}</span>{% endif %}</div><a class="button button-small" href="{% url 'watch_episode' episode.pk %}">Смотреть →</a></div>{% empty %}<p class="empty-text">Серии ещё не добавлены.</p>{% endfor %}</div>
 </section>

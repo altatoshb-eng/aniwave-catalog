@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
@@ -101,6 +103,8 @@ class Anime(models.Model):
     slug = models.SlugField(max_length=220, unique=True, blank=True)
     description = models.TextField(blank=True)
     poster_url = models.URLField(max_length=1000, blank=True, help_text="Ссылка на изображение, использование которого разрешено")
+    trailer_url = models.URLField(max_length=1000, blank=True, help_text="Ссылка на трейлер YouTube (youtube.com/watch?v=... или youtu.be/...)")
+    mal_id = models.PositiveIntegerField(null=True, blank=True, unique=True, help_text="ID в MyAnimeList (заполняется при импорте)")
     season = models.ForeignKey(Season, on_delete=models.PROTECT, related_name="anime")
     studio = models.ForeignKey(Studio, on_delete=models.SET_NULL, null=True, blank=True, related_name="anime")
     genres = models.ManyToManyField(Genre, through="AnimeGenre", related_name="anime")
@@ -128,6 +132,14 @@ class Anime(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def trailer_embed_url(self):
+        """Ссылка для встраивания трейлера YouTube или пустая строка."""
+        match = re.search(r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([\w-]{11})", self.trailer_url or "")
+        if not match:
+            return ""
+        return f"https://www.youtube-nocookie.com/embed/{match.group(1)}"
 
 
 class Episode(models.Model):
